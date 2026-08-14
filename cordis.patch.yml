@@ -1,0 +1,8 @@
+# Skin-center bundle layer: one inserted row. The loader mounts the host half
+# (lib/index.js: settings section, boot tap, routes); the package's dsh.client
+# declaration puts lib/client.js on the browser roster as
+# /plugins/dsh-skin-center/client.js. Nothing else is touched — the
+# stock ui-theme stays active and `none` is the default skin.
+- insert:
+    - id: skin-center
+      name: 'dsh-skin-center'
