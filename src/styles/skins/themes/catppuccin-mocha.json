@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "catppuccin-mocha",
+  "name": {
+    "zh": "Catppuccin·Mocha",
+    "en": "Catppuccin Mocha"
+  },
+  "order": 220,
+  "appearance": "dark",
+  "chrome": "glass",
+  "seeds": {
+    "accent": "#cba6f7",
+    "secondary": "#a6e3a1",
+    "surface": "#1e1e2e",
+    "text": "#cdd6f4"
+  }
+}

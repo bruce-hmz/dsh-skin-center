@@ -22,9 +22,13 @@ import { startStamping } from './stamping.ts'
 import { createTitlebar } from './titlebar.ts'
 import { SKIN_CSS_ROUTE } from '../boot-skin.ts'
 import {
-  CUSTOM_SKIN, DEFAULT_SKIN, EMPTY_CUSTOM_SKIN, sameCustomSkin, skinAppearance, skinChrome,
-  type CustomSkin, type SkinId, type SkinSettings,
+  CUSTOM_SKIN, DEFAULT_SKIN, EMPTY_CUSTOM_SKIN, importedSkins, narrowImportedSkin, setImportedSkins,
+  sameCustomSkin, skinAppearance, skinChrome,
+  type CustomSkin, type ImportedSkin, type SkinId, type SkinSettings,
 } from '../theme-settings.ts'
+import { renderSkinCss } from '../skins/render.ts'
+import { deriveSkin } from '../skins/derive.ts'
+import { STOCK } from '../styles/skins/generated/stock.ts'
 
 /** Namespace owning this feature's settings-row copy. */
 export const SETTINGS_NS = 'settings.skin-center'
@@ -63,6 +67,42 @@ async function loadSelection(): Promise<SkinSettings> {
   } catch {
     return { skin: DEFAULT_SKIN, customSkin: EMPTY_CUSTOM_SKIN }
   }
+}
+
+/** Seed the registry from a selection and (re)inject runtime styles for it. */
+function syncImported(selection: SkinSettings): void {
+  setImportedSkins(selection.imported)
+  if (typeof document === 'undefined') return
+  const ids = Object.keys(selection.imported)
+  if (ids.length === 0) {
+    document.querySelector('style[data-dsh-skin-imported]')?.remove()
+    return
+  }
+  const css = ids
+    .map(id => renderSkinCss(selection.imported[id], deriveSkin(selection.imported[id], STOCK), () => 'none'))
+    .join('\n')
+  let tag = document.querySelector<HTMLStyleElement>('style[data-dsh-skin-imported]')
+  if (tag === null) {
+    tag = document.createElement('style')
+    tag.setAttribute('data-dsh-skin-imported', '1')
+    document.head.appendChild(tag)
+  }
+  if (tag.textContent !== css) tag.textContent = css
+}
+
+/** Parse imported-pack JSON: one theme object, or {skins: [...]}, or an array. */
+function parseImportedPack(text: string): ImportedSkin[] {
+  const parsed = JSON.parse(text) as unknown
+  const list = Array.isArray(parsed) ? parsed
+    : typeof parsed === 'object' && parsed !== null && Array.isArray((parsed as { skins?: unknown[] }).skins)
+      ? (parsed as { skins: unknown[] }).skins
+      : [parsed]
+  const out: ImportedSkin[] = []
+  for (const entry of list) {
+    const skin = narrowImportedSkin(entry)
+    if (skin !== null) out.push(skin)
+  }
+  return out
 }
 
 /** Persist a partial selection; resolves with the stored result. */
@@ -145,29 +185,55 @@ export function apply(ctx: ClientContext): void {
   let lastSkin: SkinId = DEFAULT_SKIN
   let lastCustom: CustomSkin = EMPTY_CUSTOM_SKIN
   void loadSelection().then((selection) => {
-    if (selection.skin === lastSkin && sameCustomSkin(selection.customSkin, lastCustom)) return
+    syncImported(selection)
     lastSkin = selection.skin
     lastCustom = selection.customSkin
     applySkin(lastSkin, lastCustom)
-    bound?.syncSkin(lastSkin, lastCustom.image !== '')
+    bound?.syncSkin(lastSkin, lastCustom.image !== '', selection.imported)
   })
 
   const adopt = (selection: SkinSettings): void => {
+    syncImported(selection)
     lastSkin = selection.skin
     lastCustom = selection.customSkin
     applySkin(lastSkin, lastCustom)
-    bound?.syncSkin(lastSkin, lastCustom.image !== '')
+    bound?.syncSkin(lastSkin, lastCustom.image !== '', selection.imported)
   }
 
   const store = createSkinRowStore()
   let bound: BoundActions<typeof store> | undefined
   const injected = (actions: BoundActions<typeof store>): SkinRowInjected => {
     bound = actions
-    actions.syncSkin(lastSkin, lastCustom.image !== '')
+    actions.syncSkin(lastSkin, lastCustom.image !== '', Object.values(importedSkins()))
     return {
       // Optimistic local apply, then persist; a failed write surfaces as a
       // console error and the row re-syncs from the stored truth on reload.
       lang: () => uiLang(ctx),
+      importSkins: async (file) => {
+        const skins = parseImportedPack(await file.text())
+        if (skins.length === 0) throw new Error('no valid skins in file')
+        const imported: Record<string, ImportedSkin> = {}
+        for (const skin of skins) imported[skin.id] = skin
+        const stored = await saveSelection({ imported })
+        adopt(stored)
+        channel?.postMessage(stored)
+        return skins.length
+      },
+      exportPack: async () => {
+        const [packRes, selection] = await Promise.all([
+          fetch('/dsh-skins/themes.json', { headers: { accept: 'application/json' } }),
+          loadSelection(),
+        ])
+        const pack = packRes.ok ? await packRes.json() as { skins: unknown[] } : { skins: [] }
+        const skins = [...pack.skins, ...Object.values(selection.imported)]
+        const blob = new Blob([JSON.stringify({ version: 1, skins }, null, 2)], { type: 'application/json' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = 'dsh-skin-pack.json'
+        a.click()
+        URL.revokeObjectURL(url)
+      },
       setSkin: (skin) => {
         applySkin(skin, lastCustom)
         bound?.syncSkin(skin, lastCustom.image !== '')

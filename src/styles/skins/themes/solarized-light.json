@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "solarized-light",
+  "name": {
+    "zh": "Solarized·浅",
+    "en": "Solarized Light"
+  },
+  "order": 170,
+  "appearance": "light",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#b58900",
+    "secondary": "#268bd2",
+    "surface": "#fdf6e3",
+    "text": "#586e75"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "gruvbox-light",
+  "name": {
+    "zh": "Gruvbox·浅",
+    "en": "Gruvbox Light"
+  },
+  "order": 110,
+  "appearance": "light",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#b57614",
+    "secondary": "#427b58",
+    "surface": "#fbf1c7",
+    "text": "#3c3836"
+  }
+}

@@ -4,7 +4,7 @@
 
 **给 DeepSeek Harness 换肤的官方插件:一行命令安装,不改宿主源码,`npx` 用户可用。**
 
-21 套内置皮肤 + 一张图生成整套配色的自定义通道,多标签实时同步,首屏零闪屏。
+35 套内置皮肤(含 14 套开发者经典配色)+ 一张图自定义 + **皮肤包导入/导出**,多标签实时同步,首屏零闪屏。
 
 *An out-of-tree plugin bundle for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): 21 built-in skins plus one-image custom themes. One command to install, zero host source patches.*
 
@@ -36,7 +36,9 @@ dsh plugin --profile web remove dsh-skin-center   # 卸载(选择与自定义图
 
 - **加法安装**:官方外观行(浅色/深色/跟随系统)原样保留,皮肤行出现在它下面;默认「默认」,装完不改变任何现有外观。
 - **零宿主源码改动**:不覆盖任何宿主文件、不打源码补丁。界面钩子(消息气泡、会话面板、视图页签、主按钮、详情栏、应用框架)由插件在浏览器**运行时盖章**;宿主升级最坏情况是个别效果暂时退化为纯换肤,不会装不上。
-- **21 套皮肤 + 自定义**:QQ 怀旧两件套、初音、原神、恋与深空、火影、鸣潮、龙珠……或传一张自己的图,取色派生全自动。
+- **35 套皮肤**:ACG 系(QQ 怀旧、初音、原神、火影等 21 套,源自上游项目)+ **开发者经典 14 套**(Gruvbox、Nord、Dracula、Tokyo Night、Solarized、One Dark/Light、Rosé Pine、Catppuccin——全部为开源配色)。
+- **皮肤包导入/导出**:一个 JSON 就是一套皮肤(四色种 + 外观 + 边框),导入即用、导出即分享——社区可以互相传皮肤包。
+- **一张图自定义**:传一张自己的图,取色派生全自动。
 - **首屏零闪屏**:换肤选择持久化在 `~/.dsh/skins/selection.json`,Host 在 HTML 里内联首屏配色与属性。
 - **多标签同步**:BroadcastChannel,一个标签换肤,所有标签实时跟随。
 - **QQ/XP 标题栏**:chrome 皮肤激活时出现,可收起、可开合侧栏。
@@ -88,6 +90,12 @@ dsh plugin --profile web remove dsh-skin-center   # 卸载(选择与自定义图
 | 21 | 梁圣 · 静音 | 浅色 | glass |
 
 QQ 2007 / QQ 2008 是**纯配色皮肤**(零位图,构建期由四个色种推导整条色阶),其余 19 套各配一张背景图。
+
+### 开发者经典包(v2.1 起,14 套)
+
+ Gruvbox Dark · Gruvbox Light · Nord · Dracula · Tokyo Night · Tokyo Night Storm · Solarized Dark · Solarized Light · One Dark · One Light · Rosé Pine · Rosé Pine Dawn · Catppuccin Mocha · Catppuccin Latte
+
+全部采用开源社区经典配色,纯色阶、零位图、零 IP 风险——终端美学路线。皮肤包本体可通过「导出皮肤包」一键拿到 JSON,改四个色种就是你的新皮肤,再导入回来即可。
 
 ## 皮肤是怎么实现的
 

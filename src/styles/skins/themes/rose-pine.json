@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "rose-pine",
+  "name": {
+    "zh": "Rosé Pine·夜",
+    "en": "Rosé Pine"
+  },
+  "order": 200,
+  "appearance": "dark",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#ebbcba",
+    "secondary": "#9ccfd8",
+    "surface": "#191724",
+    "text": "#e0def4"
+  }
+}

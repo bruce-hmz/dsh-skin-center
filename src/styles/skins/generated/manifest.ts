@@ -55,20 +55,40 @@ export const SKIN_MANIFEST = {
     chrome: 'neon',
     name: { zh: '恋与深空·星际', en: 'Love&Deepspace Cosmos' },
   },
+  'gruvbox-dark': {
+    appearance: 'dark',
+    chrome: 'flat',
+    name: { zh: 'Gruvbox·深', en: 'Gruvbox Dark' },
+  },
   'naruto-naruto': {
     appearance: 'dark',
     chrome: 'glass',
     name: { zh: '火影·鸣人', en: 'Naruto Orange' },
+  },
+  'gruvbox-light': {
+    appearance: 'light',
+    chrome: 'flat',
+    name: { zh: 'Gruvbox·浅', en: 'Gruvbox Light' },
   },
   'naruto-sasuke': {
     appearance: 'dark',
     chrome: 'neon',
     name: { zh: '火影·佐助', en: 'Naruto Sasuke' },
   },
+  nord: {
+    appearance: 'dark',
+    chrome: 'flat',
+    name: { zh: 'Nord', en: 'Nord' },
+  },
   'waves-1': {
     appearance: 'dark',
     chrome: 'neon',
     name: { zh: '鸣潮·黑青', en: 'Waves Dark Teal' },
+  },
+  dracula: {
+    appearance: 'dark',
+    chrome: 'glass',
+    name: { zh: 'Dracula', en: 'Dracula' },
   },
   'waves-2': {
     appearance: 'dark',
@@ -80,45 +100,95 @@ export const SKIN_MANIFEST = {
     chrome: 'glass',
     name: { zh: '龙珠·筋斗云', en: 'Dragon Ball Nimbus' },
   },
+  'tokyo-night': {
+    appearance: 'dark',
+    chrome: 'flat',
+    name: { zh: 'Tokyo Night·夜', en: 'Tokyo Night' },
+  },
   'dragonball-saiyan': {
     appearance: 'light',
     chrome: 'neon',
     name: { zh: '龙珠·超赛', en: 'Dragon Ball Saiyan' },
+  },
+  'tokyo-storm': {
+    appearance: 'dark',
+    chrome: 'flat',
+    name: { zh: 'Tokyo Night·风暴', en: 'Tokyo Night Storm' },
   },
   dalao: {
     appearance: 'dark',
     chrome: 'glass',
     name: { zh: '大佬·烟灰', en: 'Dalao Ash' },
   },
+  'solarized-dark': {
+    appearance: 'dark',
+    chrome: 'flat',
+    name: { zh: 'Solarized·深', en: 'Solarized Dark' },
+  },
   'deepseek-nv': {
     appearance: 'dark',
     chrome: 'neon',
     name: { zh: 'DeepSeek 娘·深海', en: 'DeepSeek-tan Abyss' },
+  },
+  'solarized-light': {
+    appearance: 'light',
+    chrome: 'flat',
+    name: { zh: 'Solarized·浅', en: 'Solarized Light' },
   },
   'deepseek-nv-q': {
     appearance: 'light',
     chrome: 'glass',
     name: { zh: 'DeepSeek 娘·Q 版', en: 'DeepSeek-tan Chibi' },
   },
+  'one-dark': {
+    appearance: 'dark',
+    chrome: 'flat',
+    name: { zh: 'One Dark', en: 'One Dark' },
+  },
   'deepseek-qingchun': {
     appearance: 'light',
     chrome: 'glass',
     name: { zh: 'DeepSeek 青春版', en: 'DeepSeek Youth' },
+  },
+  'one-light': {
+    appearance: 'light',
+    chrome: 'flat',
+    name: { zh: 'One Light', en: 'One Light' },
   },
   'neice-dalao': {
     appearance: 'dark',
     chrome: 'neon',
     name: { zh: '内测大佬', en: 'Beta Legends' },
   },
+  'rose-pine': {
+    appearance: 'dark',
+    chrome: 'flat',
+    name: { zh: 'Rosé Pine·夜', en: 'Rosé Pine' },
+  },
   'bie-agi': {
     appearance: 'light',
     chrome: 'glass',
     name: { zh: '别影响 AGI', en: 'Don\'t Disturb AGI' },
   },
+  'rose-pine-dawn': {
+    appearance: 'light',
+    chrome: 'flat',
+    name: { zh: 'Rosé Pine·晨', en: 'Rosé Pine Dawn' },
+  },
+  'catppuccin-mocha': {
+    appearance: 'dark',
+    chrome: 'glass',
+    name: { zh: 'Catppuccin·Mocha', en: 'Catppuccin Mocha' },
+  },
   fengge: {
     appearance: 'light',
     chrome: 'flat',
     name: { zh: '峰哥骑鲸', en: 'Feng Ge' },
+  },
+  'catppuccin-latte': {
+    appearance: 'light',
+    chrome: 'flat',
+    name: { zh: 'Catppuccin·Latte', en: 'Catppuccin Latte' },
   },
   liangsheng: {
     appearance: 'light',

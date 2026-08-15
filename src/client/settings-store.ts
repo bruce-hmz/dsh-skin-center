@@ -4,7 +4,7 @@
  * props.useStore.
  */
 import { defineStore, type EngineStoreHandle } from '@deepseek-ai/dsh-client-runtime/client'
-import type { SkinId } from '../theme-settings.ts'
+import type { ImportedSkin, SkinId } from '../theme-settings.ts'
 
 /** Store state mirrored from the skin settings section. */
 export interface SkinRowState {
@@ -12,11 +12,13 @@ export interface SkinRowState {
   skin: SkinId
   /** Whether the user has made a custom skin. */
   hasCustom: boolean
+  /** Imported skins in file order, for picker entries and labels. */
+  imported: ImportedSkin[]
 }
 
 /** Declared action shape giving the exported factory a stable return type. */
 type SkinRowActions = {
-  syncSkin: (draft: SkinRowState, skin: SkinId, hasCustom: boolean) => void
+  syncSkin: (draft: SkinRowState, skin: SkinId, hasCustom: boolean, imported: ImportedSkin[]) => void
 }
 
 /**
@@ -25,11 +27,12 @@ type SkinRowActions = {
  */
 export function createSkinRowStore(): EngineStoreHandle<SkinRowState, SkinRowActions> {
   return defineStore({
-    init: (): SkinRowState => ({ skin: 'none', hasCustom: false }),
+    init: (): SkinRowState => ({ skin: 'none', hasCustom: false, imported: [] }),
     actions: {
-      syncSkin: (d, skin: SkinId, hasCustom: boolean) => {
+      syncSkin: (d, skin: SkinId, hasCustom: boolean, imported: ImportedSkin[]) => {
         d.skin = skin
         d.hasCustom = hasCustom
+        d.imported = imported ?? []
       },
     },
   })

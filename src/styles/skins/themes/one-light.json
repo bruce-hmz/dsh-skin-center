@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "one-light",
+  "name": {
+    "zh": "One Light",
+    "en": "One Light"
+  },
+  "order": 190,
+  "appearance": "light",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#4078f2",
+    "secondary": "#50a14f",
+    "surface": "#fafafa",
+    "text": "#383a42"
+  }
+}

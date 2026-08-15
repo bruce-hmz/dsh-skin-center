@@ -131,3 +131,11 @@ body[data-sc-titlebar-off] [data-frame-titlebar] {
   /* After the shorthand, which resets it. */
   background-color: var(--skin-surface, var(--dsw-alias-bg-base));
 }
+
+/* Pack toolbar: import/export sits under the version bar, same quiet register. */
+.dsh-scr-pack-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}

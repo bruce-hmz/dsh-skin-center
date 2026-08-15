@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "nord",
+  "name": {
+    "zh": "Nord",
+    "en": "Nord"
+  },
+  "order": 120,
+  "appearance": "dark",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#88c0d0",
+    "secondary": "#a3be8c",
+    "surface": "#2e3440",
+    "text": "#d8dee9"
+  }
+}

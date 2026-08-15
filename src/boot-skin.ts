@@ -10,14 +10,19 @@
  */
 
 import { CUSTOM_SKIN_STYLE_ID, customSkinCss } from './skins/custom.ts'
+import { renderSkinCss } from './skins/render.ts'
+import { deriveSkin } from './skins/derive.ts'
+import { STOCK } from './styles/skins/generated/stock.ts'
 import {
   DEFAULT_SKIN,
   EMPTY_CUSTOM_SKIN,
   hasCustomSkin,
+  importedSkins,
   skinAppearance,
   skinChrome,
   type CustomSkin,
   type SkinId,
+  type SkinSettings,
 } from './theme-settings.ts'
 
 /** Route the concatenated skin stylesheet is served at (host half registers it). */
@@ -58,6 +63,15 @@ function bootSkinStyle(custom: CustomSkin): string {
   return `<style id="${CUSTOM_SKIN_STYLE_ID}">${css}</style>`
 }
 
+/** Inline every imported skin's rules so any of them paints on first frame. */
+function bootImportedStyle(selection: SkinSettings): string {
+  const skins = importedSkins()
+  const ids = Object.keys(skins)
+  if (ids.length === 0) return ''
+  const css = ids.map(id => renderSkinCss(skins[id], deriveSkin(skins[id], STOCK), () => 'none')).join('\n')
+  return `<style data-dsh-skin-imported="1">${css.replace(/<\//g, '<\\/')}</style>`
+}
+
 /**
  * Insert the skin bootstrap: the stylesheet link and the custom skin's inline
  * style into <head>, and the attribute script immediately after the opening
@@ -74,7 +88,7 @@ export function injectBootSkin(
   skin: SkinId = DEFAULT_SKIN,
   custom: CustomSkin = EMPTY_CUSTOM_SKIN,
 ): string {
-  const head = `<link rel="stylesheet" href="${SKIN_CSS_ROUTE}">${bootSkinStyle(custom)}`
+  const head = `<link rel="stylesheet" href="${SKIN_CSS_ROUTE}">${bootSkinStyle(custom)}${bootImportedStyle({ skin, customSkin: custom, imported: {} })}`
   const script = bootSkinScript(skin, custom)
   let out = html
   const headAt = out.indexOf('<head>')

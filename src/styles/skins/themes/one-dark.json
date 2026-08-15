@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "one-dark",
+  "name": {
+    "zh": "One Dark",
+    "en": "One Dark"
+  },
+  "order": 180,
+  "appearance": "dark",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#61afef",
+    "secondary": "#98c379",
+    "surface": "#282c34",
+    "text": "#abb2bf"
+  }
+}

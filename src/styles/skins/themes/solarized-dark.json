@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "solarized-dark",
+  "name": {
+    "zh": "Solarized·深",
+    "en": "Solarized Dark"
+  },
+  "order": 160,
+  "appearance": "dark",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#b58900",
+    "secondary": "#2aa198",
+    "surface": "#002b36",
+    "text": "#93a1a1"
+  }
+}

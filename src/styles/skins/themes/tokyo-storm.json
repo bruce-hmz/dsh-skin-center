@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "tokyo-storm",
+  "name": {
+    "zh": "Tokyo Night·风暴",
+    "en": "Tokyo Night Storm"
+  },
+  "order": 150,
+  "appearance": "dark",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#7aa2f7",
+    "secondary": "#9d7cd8",
+    "surface": "#24283b",
+    "text": "#a9b1d6"
+  }
+}

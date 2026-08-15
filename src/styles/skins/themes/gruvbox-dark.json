@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "gruvbox-dark",
+  "name": {
+    "zh": "Gruvbox·深",
+    "en": "Gruvbox Dark"
+  },
+  "order": 100,
+  "appearance": "dark",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#fabd2f",
+    "secondary": "#8ec07c",
+    "surface": "#282828",
+    "text": "#ebdbb2"
+  }
+}

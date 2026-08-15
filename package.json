@@ -1,6 +1,6 @@
 {
   "name": "dsh-skin-center",
-  "version": "2.0.0-rc.2",
+  "version": "2.1.0-rc.1",
   "description": "DeepSeek Harness Skin as an out-of-tree plugin bundle: 21 skins, one-image custom themes, runtime chrome stamping — no host source patches",
   "type": "module",
   "main": "lib/index.js",
@@ -16,6 +16,7 @@
   "files": [
     "lib",
     "src/styles/skins/assets",
+    "src/styles/skins/themes",
     "cordis.patch.yml"
   ],
   "scripts": {

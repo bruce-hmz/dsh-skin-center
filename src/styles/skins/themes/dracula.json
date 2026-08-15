@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "dracula",
+  "name": {
+    "zh": "Dracula",
+    "en": "Dracula"
+  },
+  "order": 130,
+  "appearance": "dark",
+  "chrome": "glass",
+  "seeds": {
+    "accent": "#bd93f9",
+    "secondary": "#ff79c6",
+    "surface": "#282a36",
+    "text": "#f8f8f2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "catppuccin-latte",
+  "name": {
+    "zh": "Catppuccin·Latte",
+    "en": "Catppuccin Latte"
+  },
+  "order": 230,
+  "appearance": "light",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#8839ef",
+    "secondary": "#40a02b",
+    "surface": "#eff1f5",
+    "text": "#4c4f69"
+  }
+}

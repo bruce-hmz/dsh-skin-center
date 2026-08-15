@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
 import { writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsLocale, PropsStore } from '@deepseek-ai/dsh-client-ui-slots'
-import { CUSTOM_SKIN, SKINS, type SkinId } from '../theme-settings.ts'
+import { CUSTOM_SKIN, SKINS, type ImportedSkin, type SkinId } from '../theme-settings.ts'
 import type { SkinKey } from './locales.ts'
 import type { createSkinRowStore } from './settings-store.ts'
 import { fetchUpdateReport, updateInstruction } from './update-check.ts'
@@ -20,6 +20,10 @@ import type { UpdateReport } from '../update-contract.ts'
 export interface SkinRowInjected {
   /** Active UI language, for clipboard copy that is not locale-seat rendered. */
   lang: () => 'zh' | 'en'
+  /** Import skins from a pack file (one theme, an array, or {skins:[…]}). */
+  importSkins: (file: File) => Promise<number>
+  /** Download the full pack (shipped themes + imported) as JSON. */
+  exportPack: () => Promise<void>
   /** Switch the visual skin. */
   setSkin: (id: SkinId) => void
   /**
@@ -34,11 +38,16 @@ export type SkinRowComponentProps =
   PropsStore<ReturnType<typeof createSkinRowStore>>
   & PropsLocale<'settings.skin-center'> & SkinRowInjected
 
-/** Skin picker entries, in registry order. */
+/** Builtin picker entries, in registry order. */
 const SKIN_ENTRIES: readonly { id: SkinId; labelKey: SkinKey }[] = SKINS.map(skin => ({
   id: skin,
   labelKey: `appearance.skin.${skin}` as SkinKey,
 }))
+
+/** One imported skin's picker entry (label follows the active UI language). */
+function importedEntry(skin: ImportedSkin, lang: 'zh' | 'en'): { id: SkinId, label: string } {
+  return { id: skin.id, label: skin.name[lang] }
+}
 
 /** What the custom entry is doing right now. */
 type CustomState = 'idle' | 'working' | 'failed'
@@ -119,11 +128,14 @@ function VersionBar({ t, lang }: Pick<SkinRowComponentProps, 't'> & { lang: () =
  * @param props - composed slot props.
  * @returns the row element tree.
  */
-export function SkinRow({ t, lang, setSkin, setCustomImage, useStore }: SkinRowComponentProps) {
+export function SkinRow({ t, lang, setSkin, setCustomImage, importSkins, exportPack, useStore }: SkinRowComponentProps) {
   const skin = useStore(s => s.skin)
   const hasCustom = useStore(s => s.hasCustom)
+  const imported = useStore(s => s.imported)
   const picker = useRef<HTMLInputElement>(null)
+  const packPicker = useRef<HTMLInputElement>(null)
   const [state, setState] = useState<CustomState>('idle')
+  const [packState, setPackState] = useState<'idle' | 'working' | 'done' | 'failed'>('idle')
 
   // One entry, two jobs: no image yet means "pick one"; an existing image means
   // "use it", and re-clicking the active entry means "use a different one".
@@ -195,8 +207,57 @@ export function SkinRow({ t, lang, setSkin, setCustomImage, useStore }: SkinRowC
               {t(labelKey)}
             </button>
           ))}
+        {imported.map(entry => {
+          const { id, label } = importedEntry(entry, lang())
+          return (
+            <button
+              key={id}
+              type="button"
+              className={clsx('dsh-scr-skin-cube', skin === id && 'dsh-scr-selected')}
+              aria-pressed={skin === id}
+              data-skin-preview={id}
+              onClick={() => { setSkin(id) }}
+            >
+              <span className="dsh-scr-skin-swatch" aria-hidden="true" />
+              {label}
+            </button>
+          )
+        })}
       </div>
       <VersionBar t={t} lang={lang} />
+      <div className="dsh-scr-pack-bar">
+        <input
+          ref={packPicker}
+          type="file"
+          accept="application/json,.json"
+          className="dsh-scr-file-picker"
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (file === undefined) return
+            setPackState('working')
+            importSkins(file).then(
+              () => { setPackState('done') },
+              () => { setPackState('failed') },
+            )
+          }}
+        />
+        <button
+          type="button"
+          className="dsh-scr-version-button"
+          disabled={packState === 'working'}
+          onClick={() => { packPicker.current?.click() }}
+        >
+          {packState === 'done' ? t('pack.imported') : packState === 'failed' ? t('pack.importFail') : t('pack.import')}
+        </button>
+        <button
+          type="button"
+          className="dsh-scr-version-button"
+          onClick={() => { void exportPack() }}
+        >
+          {t('pack.export')}
+        </button>
+      </div>
     </div>
   )
 }

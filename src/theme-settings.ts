@@ -38,6 +38,66 @@ export const CUSTOM_SKIN_FIELD = 'customSkin'
 /** The one skin id whose palette is derived at runtime rather than at build time. */
 export const CUSTOM_SKIN = 'custom'
 
+/**
+ * A user-imported skin: the same shape a `themes/*.json` file carries, minus
+ * the generator-only fields. Rendered at runtime through the same pipeline as
+ * the custom skin, so importing needs no rebuild.
+ */
+export interface ImportedSkin {
+  /** Stable id; scopes the emitted rules. Lowercase letters, digits and dashes. */
+  id: string
+  /** Display name per locale. */
+  name: { zh: string, en: string }
+  /** The colour scheme this skin pins the UI to. */
+  appearance: SkinAppearance
+  /** Which shared component treatment the skin wears. */
+  chrome: SkinChrome
+  /** The four seeds. */
+  seeds: { accent: string, secondary: string, surface: string, text: string }
+}
+
+/** Imported-skin registry, seeded from the durable selection on every load. */
+let importedRegistry: Readonly<Record<string, ImportedSkin>> = {}
+
+/** Replace the imported-skin registry (host boot and client adoption paths). */
+export function setImportedSkins(skins: Record<string, ImportedSkin>): void {
+  importedRegistry = { ...skins }
+}
+
+/** The imported-skin registry, for theme building and validation. */
+export function importedSkins(): Readonly<Record<string, ImportedSkin>> {
+  return importedRegistry
+}
+
+/** Narrow one unknown value to an ImportedSkin, or null. */
+export function narrowImportedSkin(value: unknown): ImportedSkin | null {
+  if (typeof value !== 'object' || value === null) return null
+  const v = value as Record<string, unknown>
+  const name = typeof v.name === 'object' && v.name !== null ? v.name as Record<string, unknown> : {}
+  const seeds = typeof v.seeds === 'object' && v.seeds !== null ? v.seeds as Record<string, unknown> : {}
+  const idOk = typeof v.id === 'string' && /^[a-z][a-z0-9-]*$/.test(v.id)
+  const zh = typeof name.zh === 'string' && name.zh !== '' ? name.zh : null
+  const en = typeof name.en === 'string' && name.en !== '' ? name.en : null
+  const hex = (x: unknown): string | null => typeof x === 'string' && /^#[0-9a-fA-F]{6}$/.test(x) ? x.toLowerCase() : null
+  const seedsOk = ['accent', 'secondary', 'surface', 'text'].every(k => hex(seeds[k]) !== null)
+  const appearance = v.appearance === 'dark' ? 'dark' : v.appearance === 'light' ? 'light' : null
+  const chrome = v.chrome === 'flat' || v.chrome === 'glass' || v.chrome === 'neon' ? v.chrome : null
+  if (!idOk || (zh === null && en === null) || !seedsOk || appearance === null || chrome === null) return null
+  const fallback = zh ?? en ?? 'Imported'
+  return {
+    id: v.id as string,
+    name: { zh: zh ?? fallback, en: en ?? fallback },
+    appearance,
+    chrome,
+    seeds: {
+      accent: hex(seeds.accent) as string,
+      secondary: hex(seeds.secondary) as string,
+      surface: hex(seeds.surface) as string,
+      text: hex(seeds.text) as string,
+    },
+  }
+}
+
 /** Skin ids selectable from the Skin row. */
 export type SkinId = typeof CUSTOM_SKIN | 'none' | GeneratedSkinId
 
@@ -47,11 +107,14 @@ export type SkinId = typeof CUSTOM_SKIN | 'none' | GeneratedSkinId
  * platform look; every other id comes from `styles/skins/themes/*.json` by way
  * of the generated manifest, already in the curated picker order.
  */
-export const SKINS: readonly SkinId[] = [
-  CUSTOM_SKIN,
-  'none',
-  ...Object.keys(SKIN_MANIFEST) as GeneratedSkinId[],
-]
+export type ImportedSkinId = string & { readonly __brand: unique symbol }
+
+/** Selectable ids: custom, none, generated, then imported (registry order). */
+export function skinIds(): readonly SkinId[] {
+  return [CUSTOM_SKIN, 'none', ...Object.keys(SKIN_MANIFEST) as GeneratedSkinId[], ...Object.keys(importedRegistry)]
+}
+/** @deprecated 保留给构建期名单;运行期请用 skinIds()。 */
+export const SKINS: readonly SkinId[] = [CUSTOM_SKIN, 'none', ...Object.keys(SKIN_MANIFEST) as GeneratedSkinId[]]
 
 /**
  * The user's own skin: four seeds read out of a photograph, the wash tuned
@@ -128,7 +191,7 @@ export function sameCustomSkin(a: CustomSkin, b: CustomSkin): boolean {
  */
 export function skinAppearance(skin: SkinId, custom?: CustomSkin): SkinAppearance | null {
   if (skin === CUSTOM_SKIN) return hasCustomSkin(custom) ? custom.appearance : null
-  return SKINS_BY_ID[skin]?.appearance ?? null
+  return SKINS_BY_ID[skin]?.appearance ?? importedRegistry[skin]?.appearance ?? null
 }
 
 /**
@@ -136,7 +199,7 @@ export function skinAppearance(skin: SkinId, custom?: CustomSkin): SkinAppearanc
  */
 export function skinChrome(skin: SkinId, custom?: CustomSkin): SkinChrome | null {
   if (skin === CUSTOM_SKIN) return hasCustomSkin(custom) ? custom.chrome : null
-  return SKINS_BY_ID[skin]?.chrome ?? null
+  return SKINS_BY_ID[skin]?.chrome ?? importedRegistry[skin]?.chrome ?? null
 }
 
 /**
@@ -152,6 +215,8 @@ export interface SkinSettings {
   skin: SkinId
   /** The user's own skin, empty until they make one. */
   customSkin: CustomSkin
+  /** User-imported skins, keyed by id (the shareable part of the platform). */
+  imported: Record<string, ImportedSkin>
 }
 
 /** Durable skin schema; also the wire envelope the browser scope validates against. */
@@ -164,5 +229,11 @@ export const SkinSettingsSchema: z<SkinSettings> = z.object({
  * Narrow one wire or registry value to a persistable skin id.
  */
 export function isSkinId(value: unknown): value is SkinId {
-  return SKINS.some(skin => skin === value)
+  return typeof value === 'string'
+    && (SKINS.some(skin => skin === value) || value in importedRegistry)
+}
+
+/** One imported skin's display name in one locale. */
+export function importedSkinName(skin: string, locale: 'zh' | 'en'): string | undefined {
+  return importedRegistry[skin]?.name[locale]
 }

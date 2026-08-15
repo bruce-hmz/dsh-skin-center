@@ -17,6 +17,7 @@ import { injectBootSkin, SKIN_CSS_ROUTE } from './boot-skin.ts'
 import { handleSkinImage, handleSkinUpload } from './skin-store.ts'
 import { SKIN_IMAGE_ROUTE, SKIN_UPLOAD_ROUTE } from './skins/custom.ts'
 import { handleSelectionGet, handleSelectionPost, getCachedSelection, readSelection } from './selection-store.ts'
+import { readdir, readFile as readFileCb } from 'node:fs/promises'
 import { handleUpdateCheck } from './update-check.ts'
 import { UPDATE_CHECK_ROUTE } from './update-contract.ts'
 
@@ -73,8 +74,15 @@ export function apply(ctx: Context): void {
     void readSelection()
     httpCtx.effect(
       () => httpCtx.webServer.tapIndex((html: string) => {
-        const selection = getCachedSelection()
-        return injectBootSkin(html, selection.skin, selection.customSkin)
+        try {
+          const selection = getCachedSelection()
+          return injectBootSkin(html, selection.skin, selection.customSkin)
+        } catch (error) {
+          // A broken boot transform must never take the whole index response
+          // down with it: log and serve the untapped page instead.
+          console.error('[dsh-skin-center] boot tap failed:', error)
+          return html
+        }
       }),
       'skin-center: initial skin bootstrap',
     )
@@ -104,6 +112,28 @@ export function apply(ctx: Context): void {
         handler: (req, res) => { void serveFile(res, SKIN_CSS_PATH, 'text/css; charset=utf-8') },
       }),
       'skin-center: skin stylesheet route',
+    )
+    // The exportable pack: every shipped theme JSON, $schema stripped.
+    httpCtx.effect(
+      () => httpCtx.webServer.register({
+        kind: 'exact',
+        path: '/dsh-skins/themes.json',
+        handler: guard(async (req, res) => {
+          const dir = join(here, '..', 'src', 'styles', 'skins', 'themes')
+          const files = (await readdir(dir)).filter(f => f.endsWith('.json') && !f.startsWith('_'))
+          const themes = []
+          for (const file of files) {
+            try {
+              const parsed = JSON.parse(await readFileCb(join(dir, file), 'utf8')) as Record<string, unknown>
+              delete parsed.$schema
+              themes.push(parsed)
+            } catch { /* skip unreadable */ }
+          }
+          res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' })
+          res.end(JSON.stringify({ version: 1, skins: themes }, null, 2))
+        }),
+      }),
+      'skin-center: theme pack export route',
     )
     httpCtx.effect(
       () => httpCtx.webServer.register({

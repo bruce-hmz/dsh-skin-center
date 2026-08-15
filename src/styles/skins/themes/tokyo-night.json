@@ -1,0 +1,17 @@
+{
+  "$schema": "./_schema.json",
+  "id": "tokyo-night",
+  "name": {
+    "zh": "Tokyo Night·夜",
+    "en": "Tokyo Night"
+  },
+  "order": 140,
+  "appearance": "dark",
+  "chrome": "flat",
+  "seeds": {
+    "accent": "#7aa2f7",
+    "secondary": "#9ece6a",
+    "surface": "#1a1b26",
+    "text": "#a9b1d6"
+  }
+}
