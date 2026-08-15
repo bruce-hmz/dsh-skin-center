@@ -11,7 +11,7 @@
  */
 
 /** Current skin system version, as a strict three-part release. */
-export const SKIN_VERSION = '2.0.0-rc.1'
+export const SKIN_VERSION = '2.0.0-rc.2'
 
 /** Owner/name of the repository releases are cut from. */
 export const SKIN_REPO = 'bruce-hmz/dsh-skin-center'

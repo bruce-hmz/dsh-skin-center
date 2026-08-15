@@ -38,7 +38,22 @@ export async function fetchUpdateReport(online: boolean): Promise<UpdateReport> 
  * @param report - a report whose state is `outdated`.
  * @returns the instruction to paste.
  */
-export function updateInstruction(report: UpdateReport): string {
+export function updateInstruction(report: UpdateReport, lang: 'zh' | 'en' = 'zh'): string {
+  if (lang === 'en') {
+    return [
+      'Please update DeepSeek Harness Skin (bundle edition) to the latest version:',
+      `https://github.com/${SKIN_REPO}`,
+      '',
+      `Current skin system version: v${report.current}`,
+      `Latest published version: v${report.latest ?? 'unknown'}`,
+      `Current DSH version: ${report.harness}`,
+      '',
+      'Run in your terminal:',
+      'dsh plugin --profile web update dsh-skin-center',
+      '',
+      'After updating, confirm the skin selection, custom-skin colours and background are intact.',
+    ].join('\n')
+  }
   return [
     '请把 DeepSeek Harness Skin（bundle 版）更新到最新版：',
     `https://github.com/${SKIN_REPO}`,

@@ -42,6 +42,8 @@ export const zh = {
   'appearance.version.copy': '复制更新指令',
   'appearance.version.copied': '指令已复制，粘贴到终端执行',
   'appearance.version.copyFail': '复制失败，再试一次',
+  'titlebar.collapse': '收起标题栏',
+  'titlebar.sidebar': '侧栏开合',
   ...skinLabels('zh'),
 } satisfies Record<string, string>
 
@@ -66,5 +68,7 @@ export const en = {
   'appearance.version.copy': 'Copy update command',
   'appearance.version.copied': 'Copied — paste it into your terminal',
   'appearance.version.copyFail': 'Copy failed, try again',
+  'titlebar.collapse': 'Collapse the title bar',
+  'titlebar.sidebar': 'Toggle the sidebar',
   ...skinLabels('en'),
 } satisfies Record<SkinKey, string>

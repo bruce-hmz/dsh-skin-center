@@ -39,6 +39,18 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
 /** The durable selection's own route (see the host half). */
 const SELECTION_ROUTE = '/api/skin-center/selection'
 
+/** The active UI language, read through the locale service ('zh' fallback). */
+type UiLang = 'zh' | 'en'
+
+function uiLang(ctx: ClientContext): UiLang {
+  try {
+    const snapshot = (ctx as unknown as { locale?: { getSnapshot: () => { active: string } } }).locale?.getSnapshot()
+    return snapshot?.active === 'en' ? 'en' : 'zh'
+  } catch {
+    return 'zh'
+  }
+}
+
 /** Required services: slots/locale for the Skin row, layout for the titlebar. */
 export const inject = ['slots', 'locale', 'layout']
 
@@ -76,10 +88,15 @@ export function apply(ctx: ClientContext): void {
 
   // The QQ/XP titlebar, as a plugin-owned fixed island (the fork patched
   // AppFrame's grid instead). Mounts only while a chrome skin is active.
+  const titlebarStrings = (): { collapse: string, sidebar: string } => {
+    const lang = uiLang(ctx)
+    const dict = lang === 'en' ? en : zh
+    return { collapse: dict['titlebar.collapse'], sidebar: dict['titlebar.sidebar'] }
+  }
   const titlebar = createTitlebar(() => {
     const layout = (ctx as unknown as { layout?: { toggleSidebar?: () => void } }).layout
     layout?.toggleSidebar?.()
-  })
+  }, titlebarStrings())
 
   // Cross-tab sync: one tab's pick broadcasts the stored selection; receivers
   // adopt locally without re-broadcasting (no loop).
@@ -150,6 +167,7 @@ export function apply(ctx: ClientContext): void {
     return {
       // Optimistic local apply, then persist; a failed write surfaces as a
       // console error and the row re-syncs from the stored truth on reload.
+      lang: () => uiLang(ctx),
       setSkin: (skin) => {
         applySkin(skin, lastCustom)
         bound?.syncSkin(skin, lastCustom.image !== '')

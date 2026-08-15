@@ -18,6 +18,8 @@ import type { UpdateReport } from '../update-contract.ts'
 
 /** Injected business face: the skin writes (t rides the standard locale seat). */
 export interface SkinRowInjected {
+  /** Active UI language, for clipboard copy that is not locale-seat rendered. */
+  lang: () => 'zh' | 'en'
   /** Switch the visual skin. */
   setSkin: (id: SkinId) => void
   /**
@@ -48,7 +50,7 @@ type VersionState = 'idle' | 'checking' | 'current' | 'outdated' | 'failed' | 'c
  * The version bar: the skin system's version, and a check the user has to ask
  * for. Nothing here runs on mount except the free local version read.
  */
-function VersionBar({ t }: Pick<SkinRowComponentProps, 't'>) {
+function VersionBar({ t, lang }: Pick<SkinRowComponentProps, 't'> & { lang: () => 'zh' | 'en' }) {
   const [report, setReport] = useState<UpdateReport | null>(null)
   const [state, setState] = useState<VersionState>('idle')
 
@@ -76,7 +78,7 @@ function VersionBar({ t }: Pick<SkinRowComponentProps, 't'>) {
 
   const instruction = report !== null
     && (state === 'outdated' || state === 'copied' || state === 'copyFail')
-    ? updateInstruction(report)
+    ? updateInstruction(report, lang())
     : null
 
   const version = report === null || report.current === 'unknown' ? '' : `v${report.current}`
@@ -117,7 +119,7 @@ function VersionBar({ t }: Pick<SkinRowComponentProps, 't'>) {
  * @param props - composed slot props.
  * @returns the row element tree.
  */
-export function SkinRow({ t, setSkin, setCustomImage, useStore }: SkinRowComponentProps) {
+export function SkinRow({ t, lang, setSkin, setCustomImage, useStore }: SkinRowComponentProps) {
   const skin = useStore(s => s.skin)
   const hasCustom = useStore(s => s.hasCustom)
   const picker = useRef<HTMLInputElement>(null)
@@ -194,7 +196,7 @@ export function SkinRow({ t, setSkin, setCustomImage, useStore }: SkinRowCompone
             </button>
           ))}
       </div>
-      <VersionBar t={t} />
+      <VersionBar t={t} lang={lang} />
     </div>
   )
 }

@@ -16,8 +16,14 @@ const TITLEBAR_PX = 46
 /** Attribute presence collapses the bar and gives the space back. */
 const COLLAPSED_ATTR = 'data-sc-titlebar-off'
 
+/** Tooltip copy for the two titlebar buttons, provided per active locale. */
+export interface TitlebarStrings {
+  collapse: string
+  sidebar: string
+}
+
 /** Build the titlebar element tree once. */
-function buildTitlebar(onCollapse: () => void, onToggleSidebar: () => void): HTMLElement {
+function buildTitlebar(onCollapse: () => void, onToggleSidebar: () => void, strings: TitlebarStrings): HTMLElement {
   const bar = document.createElement('div')
   bar.setAttribute('data-frame-titlebar', '')
   bar.style.position = 'fixed'
@@ -49,7 +55,7 @@ function buildTitlebar(onCollapse: () => void, onToggleSidebar: () => void): HTM
   collapse.type = 'button'
   collapse.setAttribute('data-frame-titlebar-button', '')
   collapse.setAttribute('data-frame-titlebar-collapse', '')
-  collapse.title = '收起标题栏'
+  collapse.title = strings.collapse
   collapse.textContent = '－'
   collapse.addEventListener('click', onCollapse)
   controls.appendChild(collapse)
@@ -58,7 +64,7 @@ function buildTitlebar(onCollapse: () => void, onToggleSidebar: () => void): HTM
   sidebar.type = 'button'
   sidebar.setAttribute('data-frame-titlebar-button', '')
   sidebar.setAttribute('data-frame-titlebar-sidebar', '')
-  sidebar.title = '侧栏开合'
+  sidebar.title = strings.sidebar
   sidebar.textContent = '□'
   sidebar.addEventListener('click', onToggleSidebar)
   controls.appendChild(sidebar)
@@ -82,7 +88,7 @@ export interface TitlebarHandle {
  * when available; a no-op otherwise).
  * @returns the controller.
  */
-export function createTitlebar(toggleSidebar: () => void): TitlebarHandle {
+export function createTitlebar(toggleSidebar: () => void, strings: TitlebarStrings): TitlebarHandle {
   let bar: HTMLElement | undefined
   return {
     mount: () => {
@@ -93,6 +99,7 @@ export function createTitlebar(toggleSidebar: () => void): TitlebarHandle {
           document.body.style.paddingTop = '0'
         },
         () => { try { toggleSidebar() } catch { /* service absent */ } },
+        strings,
       )
       document.body.appendChild(bar)
       document.body.style.paddingTop = `${String(TITLEBAR_PX)}px`
