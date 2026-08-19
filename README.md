@@ -12,6 +12,8 @@
 
 </div>
 
+> 🌐 **在线皮肤画廊**:35 套皮肤逐一预览 + 一键复制安装命令 → **[harnessskins.com](https://harnessskins.com/?utm_source=github&utm_medium=readme&utm_campaign=dsh-skin-center)**
+
 > **归因**:本仓库是 [HeiGeAi/deepseek-harness-skin](https://github.com/HeiGeAi/deepseek-harness-skin)(MIT)的**插件化再实现**——21 套皮肤、取色算法与共享 chrome 样式源自原项目并保留其许可与素材登记(见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md));插件架构(DOM 运行时盖章、自有路由与持久化、`__ModuleLoader__` 浏览器半)为本仓库新增。向原项目致谢,换肤想法与皮肤设计属于它的作者。
 
 ## 快速开始
