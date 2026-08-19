@@ -29,6 +29,9 @@ export function createSkinRowStore(): EngineStoreHandle<SkinRowState, SkinRowAct
   return defineStore({
     init: (): SkinRowState => ({ skin: 'none', hasCustom: false, imported: [] }),
     actions: {
+      // Runtime is deliberately lenient with dirty data (a Record from a stale
+      // cross-tab broadcast, or undefined); the declared array type is the
+      // contract — callers should pass Object.values(...) at the boundary.
       syncSkin: (d, skin: SkinId, hasCustom: boolean, imported: ImportedSkin[]) => {
         d.skin = skin
         d.hasCustom = hasCustom

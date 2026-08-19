@@ -192,7 +192,7 @@ export function apply(ctx: ClientContext): void {
     // selection.imported is a Record keyed by id; the row's store takes the
     // flat array. Passing the record raw crashed SkinRow's imported.map and
     // the slot renderer dropped the whole row (P1, docs/KNOWN-ISSUES.md).
-    bound?.syncSkin(lastSkin, lastCustom.image !== '', Object.values(selection.imported))
+    bound?.syncSkin(lastSkin, lastCustom.image !== '', Object.values(selection.imported ?? {}))
   })
 
   const adopt = (selection: SkinSettings): void => {
@@ -200,7 +200,7 @@ export function apply(ctx: ClientContext): void {
     lastSkin = selection.skin
     lastCustom = selection.customSkin
     applySkin(lastSkin, lastCustom)
-    bound?.syncSkin(lastSkin, lastCustom.image !== '', Object.values(selection.imported))
+    bound?.syncSkin(lastSkin, lastCustom.image !== '', Object.values(selection.imported ?? {}))
   }
 
   const store = createSkinRowStore()
