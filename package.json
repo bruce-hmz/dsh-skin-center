@@ -1,6 +1,6 @@
 {
   "name": "dsh-skin-center",
-  "version": "2.1.0-rc.1",
+  "version": "2.1.0-rc.2",
   "description": "DeepSeek Harness Skin as an out-of-tree plugin bundle: 21 skins, one-image custom themes, runtime chrome stamping — no host source patches",
   "type": "module",
   "main": "lib/index.js",
@@ -10,8 +10,13 @@
     "./package.json": "./package.json"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
-    "client": { "platform": "web", "immediately": true }
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
   },
   "files": [
     "lib",
@@ -23,11 +28,11 @@
     "build": "node scripts/build.mjs",
     "build:skins": "node scripts/build-skins.mjs"
   },
-  "dependencies": {},
   "devDependencies": {
+    "@deepseek-ai/dsh-home-paths": "0.0.1-rc.3",
+    "@deepseek-ai/schemastery": "^3.18.0",
     "clsx": "^2.1.1",
-    "esbuild": "^0.25.5",
-    "@deepseek-ai/schemastery": "^3.18.0"
+    "esbuild": "^0.25.5"
   },
   "license": "MIT"
 }

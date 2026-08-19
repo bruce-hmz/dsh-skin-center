@@ -4,6 +4,15 @@
 
 > 本仓库从插件版起步。v1.0.0(源码补丁形态)的历史见上游 [HeiGeAi/deepseek-harness-skin](https://github.com/HeiGeAi/deepseek-harness-skin)。
 
+## v2.1.0-rc.2 — 2026-08-19
+
+**修复 P1:选中皮肤后设置面板的 Skin 行消失**
+
+- 症状:点击任意皮肤后,设置 → 通用设置 里的皮肤选择区在当前及后续打开中消失(需刷新页面恢复)。每个新用户首次换肤必现。
+- 根因:`selection.imported` 是 Record 对象,`loadSelection().then` 与 `adopt()` 两处将其原样传入 `syncSkin`,SkinRow 渲染 `imported.map` 抛 TypeError,槽位渲染器捕获后卸载整个条目。详见 docs/KNOWN-ISSUES.md。
+- 修复:两处改传 `Object.values(selection.imported)`;store 增加数组防御。
+- 回归:DSH 0.1.0-rc.7 真机,chrome 皮肤(QQ 2007/2008 Pink)、非 chrome(Catppuccin Mocha)、默认、关开弹窗×3、页面刷新,选择器全程健在。
+
 ## v2.1.0-rc.1 — 2026-08-15
 
 从"一套皮肤"升级为"皮肤平台":新增开发者经典配色包与皮肤包导入/导出。

@@ -1,8 +1,20 @@
 # Known Issues
 
-## P1: 选中皮肤后，设置面板的 Skin 行在下次打开时消失
+## P1: 选中皮肤后，设置面板的 Skin 行在下次打开时消失 —— ✅ 已修复（2.1.0-rc.2）
 
-**状态**: 已复现确认（2026-08-19，DSH 0.1.0-rc.7 + dsh-skin-center 2.1.0-rc.1，macOS Chrome 实测；Windows 用户同现象报告）
+**状态**: 已修复并回归验证（2026-08-19，DSH 0.1.0-rc.7，chrome/非 chrome/默认/刷新全绿）
+
+**真实根因**（与立案时的"作用域级联"假设不同，以捕获的异常为准）:
+`selection.imported` 是按 id 键的 **Record 对象**，而 `loadSelection().then` 与 `adopt()` 两处把 Record **原样**传给了 `bound?.syncSkin(..., imported)`（第三处 `injected()` 是正确的 `Object.values(...)`）。store 里 `imported ?? []` 挡不住真值 Record，于是行状态里躺了个对象，SkinRow 渲染 `imported.map` 抛 `TypeError: imported.map is not a function`，宿主槽位渲染器捕获（console.error "slot entry crashed"，不上 window.onerror）后把整个条目卸载。
+
+**为什么"不选就没事"**: 启动时的坏写入随后被 `injected()` 挂载时的正确写入覆盖；只有点击皮肤 → POST → `adopt()` 才会再次写入坏值并触发重渲染崩溃。
+
+**修复**:
+1. 两处调用改为 `Object.values(selection.imported)`（src/client/index.ts）
+2. store 加防御：`Array.isArray(imported) ? imported : Object.values(imported ?? {})`（src/client/settings-store.ts）
+
+**调试方法存档**: 捕获 console.error（React 错误边界只走 console）+ 猴补 `Node.prototype.removeChild` 抓移除调用栈 + 突变二分（setSkin 空操作 / POST 保留 adopt 禁用）。期间的主题属性假设、时序竞态假设均被证伪——教训：先抓异常文本再立理论。
+
 
 **复现步骤**（确定性触发）:
 1. 启动 `dsh web`，打开 设置 → General → Skin 行正常显示

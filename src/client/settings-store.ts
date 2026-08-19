@@ -32,7 +32,9 @@ export function createSkinRowStore(): EngineStoreHandle<SkinRowState, SkinRowAct
       syncSkin: (d, skin: SkinId, hasCustom: boolean, imported: ImportedSkin[]) => {
         d.skin = skin
         d.hasCustom = hasCustom
-        d.imported = imported ?? []
+        // Defensive: accept a record too, so a malformed write can never put a
+        // non-array into the row state again (SkinRow maps over this).
+        d.imported = Array.isArray(imported) ? imported : Object.values(imported ?? {})
       },
     },
   })
