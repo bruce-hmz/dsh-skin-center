@@ -224,7 +224,7 @@ export function apply(ctx: ClientContext): void {
       },
       exportPack: async () => {
         const [packRes, selection] = await Promise.all([
-          fetch('/dsh-skins/themes.json', { headers: { accept: 'application/json' } }),
+          fetch('/api/skin-center/themes.json', { headers: { accept: 'application/json' } }),
           loadSelection(),
         ])
         const pack = packRes.ok ? await packRes.json() as { skins: unknown[] } : { skins: [] }

@@ -15,10 +15,8 @@
 
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
-import { SKIN_IMAGE_ROUTE } from './skins/custom.ts'
 
 /** Directory under the harness home holding uploaded skin images. */
 export const SKIN_STORE_DIR = 'skins'
@@ -47,24 +45,15 @@ function imagePath(name: string): string {
 }
 
 /**
- * Read a request body with a hard ceiling, destroying the connection rather
- * than buffering an unbounded upload.
- * @param req - the incoming request.
+ * Read one request body with a hard ceiling.
+ * @param request - the incoming fetch-shaped request.
  * @returns the body, or null when it exceeded the ceiling.
  */
-async function readBody(req: IncomingMessage): Promise<Buffer | null> {
-  const chunks: Buffer[] = []
-  let size = 0
-  for await (const chunk of req) {
-    const buffer = chunk as Buffer
-    size += buffer.length
-    if (size > MAX_BYTES) {
-      req.destroy()
-      return null
-    }
-    chunks.push(buffer)
-  }
-  return Buffer.concat(chunks)
+async function readBody(request: Request): Promise<Buffer | null> {
+  const declared = Number(request.headers.get('content-length') ?? '0')
+  if (declared > MAX_BYTES) return null
+  const bytes = Buffer.from(await request.arrayBuffer())
+  return bytes.length > MAX_BYTES ? null : bytes
 }
 
 /**
@@ -88,21 +77,15 @@ async function storeSkinImage(bytes: Buffer): Promise<string> {
  * The body is raw webp rather than multipart: the browser produces it from a
  * canvas, so there is one part and no filename worth carrying, and a raw body
  * needs no parser on this side.
- * @param req - the incoming request.
- * @param res - the response to complete.
+ * @param request - the incoming fetch-shaped request.
+ * @returns the response naming the stored image.
  */
-export async function handleSkinUpload(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  if (req.method !== 'POST') {
-    res.writeHead(405, { allow: 'POST' })
-    res.end()
-    return
+export async function handleSkinUpload(request: Request): Promise<Response> {
+  if (request.method !== 'POST') {
+    return new Response(null, { status: 405, headers: { allow: 'POST' } })
   }
-  const bytes = await readBody(req)
-  if (bytes === null) {
-    res.writeHead(413)
-    res.end()
-    return
-  }
+  const bytes = await readBody(request)
+  if (bytes === null) return new Response(null, { status: 413 })
   // Sniff the container rather than trust the content type. This route writes
   // to the user's home directory, so what lands there should be what the route
   // claims to store even when the caller is confused or hostile.
@@ -110,35 +93,25 @@ export async function handleSkinUpload(req: IncomingMessage, res: ServerResponse
     && bytes.subarray(0, 4).toString('latin1') === RIFF
     && bytes.subarray(8, 12).toString('latin1') === WEBP
   if (!isWebp) {
-    res.writeHead(415, { 'content-type': 'application/json' })
-    res.end(JSON.stringify({ error: 'expected a webp image' }))
-    return
+    return Response.json({ error: 'expected a webp image' }, { status: 415 })
   }
   const image = await storeSkinImage(bytes)
-  res.writeHead(200, { 'content-type': 'application/json' })
-  res.end(JSON.stringify({ image }))
+  return Response.json({ image })
 }
 
 /**
  * Serve one stored background image.
- * @param req - the incoming request.
- * @param res - the response to complete.
+ * @param request - the incoming fetch-shaped request.
+ * @returns the image bytes, or 404 when the name is malformed or the file is
+ *   gone.
  */
-export async function handleSkinImage(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    res.writeHead(405, { allow: 'GET, HEAD' })
-    res.end()
-    return
+export async function handleSkinImage(request: Request): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
   }
-  /* v8 ignore next -- `?? '/'` arm: node:http always sets url on server requests. */
-  const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname)
-  const name = pathname.startsWith(`${SKIN_IMAGE_ROUTE}/`)
-    ? pathname.slice(SKIN_IMAGE_ROUTE.length + 1)
-    : ''
+  const name = new URL(request.url).searchParams.get('name') ?? ''
   if (!NAME.test(name)) {
-    res.writeHead(404)
-    res.end()
-    return
+    return new Response(null, { status: 404 })
   }
   let bytes: Buffer
   try {
@@ -147,19 +120,14 @@ export async function handleSkinImage(req: IncomingMessage, res: ServerResponse)
     // A settings document can outlive its image (a restored home, a manual
     // delete). Answering 404 leaves the veil painting over nothing, which is
     // the same as a skin without a hero — degraded, not broken.
-    res.writeHead(404)
-    res.end()
-    return
+    return new Response(null, { status: 404 })
   }
-  res.writeHead(200, {
+  const headers = {
     'content-type': 'image/webp',
     'content-length': String(bytes.length),
     // The name is the content hash, so this can never go stale.
     'cache-control': 'public, max-age=31536000, immutable',
-  })
-  if (req.method === 'HEAD') {
-    res.end()
-    return
   }
-  res.end(bytes)
+  if (request.method === 'HEAD') return new Response(null, { headers })
+  return new Response(new Uint8Array(bytes), { headers })
 }

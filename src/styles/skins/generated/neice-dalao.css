@@ -19,7 +19,7 @@ body[data-dsh-skin='neice-dalao'],
   --skin-veil: rgba(4, 15, 43, 0.86);
   --skin-veil-soft: rgba(4, 15, 43, 0.7);
   --skin-veil-over: rgba(4, 15, 43, 0.5333);
-  --skin-hero: url('../assets/neice-dalao-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=neice-dalao-bg.webp');
   --skin-hero-focus: 50% 50%;
   --skin-glyph: '🧪';
   --skin-badge: inline-block;

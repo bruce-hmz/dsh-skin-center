@@ -19,7 +19,7 @@ body[data-dsh-skin='genshin-dark'],
   --skin-veil: rgba(23, 26, 46, 0.86);
   --skin-veil-soft: rgba(23, 26, 46, 0.7);
   --skin-veil-over: rgba(23, 26, 46, 0.5333);
-  --skin-hero: url('../assets/genshin-dark-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=genshin-dark-bg.webp');
   --skin-hero-focus: 50% 17%;
   --skin-glyph: '⚔️';
 }

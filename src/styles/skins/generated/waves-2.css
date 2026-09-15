@@ -19,7 +19,7 @@ body[data-dsh-skin='waves-2'],
   --skin-veil: rgba(22, 18, 31, 0.86);
   --skin-veil-soft: rgba(22, 18, 31, 0.7);
   --skin-veil-over: rgba(22, 18, 31, 0.5333);
-  --skin-hero: url('../assets/waves-2-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=waves-2-bg.webp');
   --skin-hero-focus: 50% 27%;
   --skin-glyph: '🌊';
 }

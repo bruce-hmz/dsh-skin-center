@@ -19,7 +19,7 @@ body[data-dsh-skin='genshin-light'],
   --skin-veil: rgba(242, 241, 251, 0.82);
   --skin-veil-soft: rgba(242, 241, 251, 0.62);
   --skin-veil-over: rgba(242, 241, 251, 0.5263);
-  --skin-hero: url('../assets/genshin-light-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=genshin-light-bg.webp');
   --skin-hero-focus: 50% 24%;
   --skin-glyph: '⚔️';
 }

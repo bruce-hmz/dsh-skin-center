@@ -18,7 +18,9 @@
 
 ## 快速开始
 
-要求:DeepSeek Harness `0.1.0-rc.6` 及以上、机器上有 pnpm。
+要求:DeepSeek Harness `0.1.5-rc.2` 及以上、机器上有 pnpm(v2.1 及更早插件版本支持 `0.1.0-rc.6` ~ rc.7,装旧版请固定 `dsh-skin-center@2.1.0-rc.2`)。
+
+**Web UI(npx / 源码检出)**
 
 ```bash
 dsh plugin --profile web add dsh-skin-center
@@ -33,6 +35,10 @@ dsh web
 dsh plugin --profile web update dsh-skin-center   # 升级
 dsh plugin --profile web remove dsh-skin-center   # 卸载(选择与自定义图保留在 ~/.dsh/skins/)
 ```
+
+**官方桌面端(Electron)**
+
+桌面端的插件管理收进了应用自带的插件界面(`~/.dsh/profiles/desktop` 为官方保留 profile,CLI 不再受理):在桌面端的**插件管理**里搜索安装 npm 包 `dsh-skin-center`,重启后同样在 **设置 → 通用设置 → 皮肤**。皮肤选择、自定义图与 Web UI 共存于 `~/.dsh/skins/`。要 v2.2.0 起——插件的数据路由已迁移到 Web 与桌面通用的载体无关通道,旧版插件在桌面端装不上或没有数据面板。
 
 ## 功能
 

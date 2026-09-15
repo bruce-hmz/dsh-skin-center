@@ -19,7 +19,7 @@ body[data-dsh-skin='dragonball-nimbus'],
   --skin-veil: rgba(243, 247, 255, 0.82);
   --skin-veil-soft: rgba(243, 247, 255, 0.62);
   --skin-veil-over: rgba(243, 247, 255, 0.5263);
-  --skin-hero: url('../assets/dragonball-nimbus-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=dragonball-nimbus-bg.webp');
   --skin-hero-focus: 72% 24%;
   --skin-glyph: '☁️';
 }

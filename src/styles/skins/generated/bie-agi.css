@@ -19,7 +19,7 @@ body[data-dsh-skin='bie-agi'],
   --skin-veil: rgba(234, 240, 253, 0.82);
   --skin-veil-soft: rgba(234, 240, 253, 0.62);
   --skin-veil-over: rgba(234, 240, 253, 0.5263);
-  --skin-hero: url('../assets/bie-agi-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=bie-agi-bg.webp');
   --skin-hero-focus: 50% 50%;
   --skin-glyph: '🐳';
 }

@@ -33,11 +33,16 @@ const RULES: readonly StampRule[] = [
   // the other data-phase bearer.
   { selector: '[class$="_root"][data-phase]', attribute: 'data-conversation-panel' },
   // View tab buttons (render with role="tab" when a session has views).
-  { selector: '[role="tab"]', attribute: 'data-skin-tab' },
+  // Scoped to the session header's tablist: since v0.1.5 the plugins settings
+  // section renders `role="tab"` buttons with the same `tabs` local, and other
+  // surfaces (trajectory, dockkit) grew tabs of their own — those must not
+  // receive the QQ chrome.
+  { selector: 'header [role="tablist"][class$="_tabs"] [role="tab"]', attribute: 'data-skin-tab' },
   // Send/stop primary buttons, scoped to the host-native composer card.
   { selector: '[data-composer-card] [class$="_primary"]', attribute: 'data-skin-primary-button' },
-  // Right details column (the QQ "show" panel).
-  { selector: '[class$="_detailsCol"]', attribute: 'data-qq-show' },
+  // Right details column (the QQ "show" panel). Renamed from `detailsCol` to
+  // `rightbarCol` upstream in the 0.1.x line.
+  { selector: '[class$="_rightbarCol"]', attribute: 'data-qq-show' },
   // User message bubbles (appear with message history).
   { selector: '[class$="_bubble"]', attribute: 'data-message-bubble' },
 ]

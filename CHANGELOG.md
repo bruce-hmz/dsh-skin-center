@@ -4,6 +4,17 @@
 
 > 本仓库从插件版起步。v1.0.0(源码补丁形态)的历史见上游 [HeiGeAi/deepseek-harness-skin](https://github.com/HeiGeAi/deepseek-harness-skin)。
 
+## v2.2.0-rc.1 — 2026-09-15
+
+**适配 DeepSeek Harness `0.1.5-rc.2` 与官方 Electron 桌面端**
+
+- **载体无关化(桌面端可装可用)**:Host 半边不再依赖 `webServer` 服务。首屏引导改走 `webserver/index-inject` 注入表(Web 宿主与桌面宿主同源);全部数据路由改到 connection 服务的 `/api` 精确路由注册表——Web 载体由 HTTP 桥自动挂载,桌面载体由 `dsh-app://` 分发,一套代码双端通用。
+- **路由迁移**:皮肤样式表 `/dsh-skins/skins.css` → `/api/skin-center/skins.css`;主题包导出 `/dsh-skins/themes.json` → `/api/skin-center/themes.json`;背景图前缀路由 → 精确路由 `?name=` 选取(`asset` 与 `skin-image`),连接注册表不支持前缀匹配。
+- **跟随上游 UI 改名**:右侧详情栏类名 `detailsCol` → `rightbarCol`(v0.1.x 改名,旧选择器静默失效);视图页签盖章收窄到会话头部 tablist——v0.1.5 起「插件管理」设置区与轨迹详情也渲染 `role="tab"`,原规则会误吃到 chrome 皮肤的 QQ 页签样式。
+- **客户端 externals 对齐 v0.1.5 模块表**:冻结模块表不再播种 `dsh-client-runtime/client`(store 引擎迁至新平台模块 `@deepseek-ai/dsh-client-store`)及 web-react/ui-attachment/schema-form——皮肤行的 store 已迁移,externals 清单收紧为 PLATFORM_MODULES 子集,否则加载器报 "missed the module table" 且插件静默失效。
+- **真机回归**:DSH `0.1.5-rc.2` Web UI,35 套皮肤 × 8 项对比度契约构建期全过;数据路由、首屏内联、运行时盖章、设置面板皮肤行、QQ 标题栏与换肤渲染逐项验证。
+- 基线提升到 `0.1.5-rc.2`;旧宿主(rc.6 ~ rc.7)请继续使用 v2.1.0-rc.2。
+
 ## v2.1.0-rc.2 — 2026-08-19
 
 **修复 P1:选中皮肤后设置面板的 Skin 行消失**

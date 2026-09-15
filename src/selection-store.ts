@@ -9,7 +9,6 @@
  */
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
 import {
@@ -101,39 +100,30 @@ async function writeSelection(selection: SkinSettings): Promise<void> {
 }
 
 /** Read one JSON request body with a hard size cap. */
-async function readBody(req: IncomingMessage): Promise<unknown> {
-  const chunks: Buffer[] = []
-  let size = 0
-  for await (const chunk of req) {
-    size += (chunk as Buffer).length
-    if (size > MAX_BYTES) throw new Error('body too large')
-    chunks.push(chunk as Buffer)
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+async function readBody(request: Request): Promise<unknown> {
+  const text = await request.text()
+  if (text.length > MAX_BYTES) throw new Error('body too large')
+  return JSON.parse(text)
 }
 
-const json = (res: ServerResponse, status: number, body: unknown): void => {
-  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
-  res.end(JSON.stringify(body))
-}
+const json = (status: number, body: unknown): Response =>
+  Response.json(body, { status })
 
 /** GET: the durable selection. */
-export async function handleSelectionGet(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  json(res, 200, await readSelection())
+export async function handleSelectionGet(): Promise<Response> {
+  return json(200, await readSelection())
 }
 
 /** POST: a partial selection ({skin?} or {skin?, customSkin?}); echoes the stored result. */
-export async function handleSelectionPost(req: IncomingMessage, res: ServerResponse): Promise<void> {
+export async function handleSelectionPost(request: Request): Promise<Response> {
   let body: unknown
   try {
-    body = await readBody(req)
+    body = await readBody(request)
   } catch {
-    json(res, 400, { error: 'bad request' })
-    return
+    return json(400, { error: 'bad request' })
   }
   if (typeof body !== 'object' || body === null) {
-    json(res, 400, { error: 'expected object' })
-    return
+    return json(400, { error: 'expected object' })
   }
   const patch = body as Record<string, unknown>
   // A custom-skin write always carries its own image name; keep the previous
@@ -151,5 +141,5 @@ export async function handleSelectionPost(req: IncomingMessage, res: ServerRespo
   }
   await writeSelection(next)
   cached = next
-  json(res, 200, next)
+  return json(200, next)
 }

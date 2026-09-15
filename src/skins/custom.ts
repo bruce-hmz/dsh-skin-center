@@ -18,8 +18,8 @@ import { renderSkinCss } from './render.ts'
 import { STOCK } from '../styles/skins/generated/stock.ts'
 import { CUSTOM_SKIN, type CustomSkin } from '../theme-settings.ts'
 
-/** Route prefix under which the Host serves `~/.dsh/skins/`. */
-export const SKIN_IMAGE_ROUTE = '/api/skin-center/skins'
+/** Exact route under which the Host serves one stored image from `~/.dsh/skins/`. */
+export const SKIN_IMAGE_ROUTE = '/api/skin-center/skin-image'
 
 /** Route accepting one uploaded background image. */
 export const SKIN_UPLOAD_ROUTE = '/api/skin-center/skin-upload'
@@ -33,7 +33,7 @@ export const CUSTOM_SKIN_STYLE_ID = 'dsh-custom-skin'
  * @returns the absolute path the Host serves it on.
  */
 export function skinImageUrl(image: string): string {
-  return `${SKIN_IMAGE_ROUTE}/${encodeURIComponent(image)}`
+  return `${SKIN_IMAGE_ROUTE}?name=${encodeURIComponent(image)}`
 }
 
 /**

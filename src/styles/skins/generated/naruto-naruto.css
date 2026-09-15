@@ -19,7 +19,7 @@ body[data-dsh-skin='naruto-naruto'],
   --skin-veil: rgba(23, 17, 11, 0.86);
   --skin-veil-soft: rgba(23, 17, 11, 0.7);
   --skin-veil-over: rgba(23, 17, 11, 0.5333);
-  --skin-hero: url('../assets/naruto-naruto-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=naruto-naruto-bg.webp');
   --skin-hero-focus: 50% 27%;
   --skin-glyph: '🍥';
 }

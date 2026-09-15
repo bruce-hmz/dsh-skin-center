@@ -14,16 +14,20 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const ID = 'dsh-skin-center'
 
-/** The browser module table (packages/client/web/src/platform.ts + the runtime store exemption). */
+/** The browser module table: PLATFORM_MODULES in packages/client/web/src/platform.ts (0.1.5-rc.2).
+ *
+ * Since 0.1.5 the frozen table no longer seeds `dsh-client-runtime/client`
+ * (the store engine moved to `@deepseek-ai/dsh-client-store`), nor
+ * `dsh-client-web-react`, `dsh-client-ui-attachment`, `dsh-client-schema-form`
+ * — any of those in a require() crashes the loader import with a missed
+ * module-table lookup, so only seeded specifiers may stay external. */
 const CLIENT_EXTERNALS = [
   'react', 'react/jsx-runtime', 'react-dom', 'react-dom/client',
   '@deepseek-ai/cordis',
+  '@deepseek-ai/dsh-client-store',
   '@deepseek-ai/dsh-client-ui-slots',
-  '@deepseek-ai/dsh-client-web-react',
   '@deepseek-ai/dsh-client-ui-primitives',
-  '@deepseek-ai/dsh-client-ui-attachment',
-  '@deepseek-ai/dsh-client-schema-form',
-  '@deepseek-ai/dsh-client-runtime/client',
+  '@deepseek-ai/dsh-client-ui-dockkit',
 ]
 
 await mkdir('lib', { recursive: true })

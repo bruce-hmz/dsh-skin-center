@@ -19,7 +19,7 @@ body[data-dsh-skin='deepseek-qingchun'],
   --skin-veil: rgba(248, 251, 253, 0.82);
   --skin-veil-soft: rgba(248, 251, 253, 0.62);
   --skin-veil-over: rgba(248, 251, 253, 0.5263);
-  --skin-hero: url('../assets/deepseek-qingchun-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=deepseek-qingchun-bg.webp');
   --skin-hero-focus: 50% 45%;
   --skin-glyph: '⛵';
 }

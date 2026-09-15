@@ -19,7 +19,6 @@
  */
 
 import { readFile } from 'node:fs/promises'
-import type { IncomingMessage, ServerResponse } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { SKIN_REPO, SKIN_VERSION } from './skin-version.ts'
 import { UPDATE_CHECK_FLAG, type UpdateReport } from './update-contract.ts'
@@ -222,18 +221,14 @@ export async function readVersion(): Promise<UpdateReport> {
 
 /**
  * Answer one version read or update check.
- * @param req - the incoming request.
- * @param res - the response to complete.
+ * @param request - the incoming fetch-shaped request.
+ * @returns the report as JSON.
  */
-export async function handleUpdateCheck(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  if (req.method !== 'GET') {
-    res.writeHead(405, { allow: 'GET' })
-    res.end()
-    return
+export async function handleUpdateCheck(request: Request): Promise<Response> {
+  if (request.method !== 'GET') {
+    return new Response(null, { status: 405, headers: { allow: 'GET' } })
   }
-  /* v8 ignore next -- `?? '/'` arm: node:http always sets url on server requests. */
-  const url = new URL(req.url ?? '/', 'http://x')
+  const url = new URL(request.url)
   const report = url.searchParams.get(UPDATE_CHECK_FLAG) === '1' ? await checkForUpdate() : await readVersion()
-  res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
-  res.end(JSON.stringify(report))
+  return Response.json(report, { headers: { 'cache-control': 'no-store' } })
 }

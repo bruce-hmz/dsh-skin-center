@@ -19,7 +19,7 @@ body[data-dsh-skin='deepseek-nv-q'],
   --skin-veil: rgba(244, 247, 252, 0.82);
   --skin-veil-soft: rgba(244, 247, 252, 0.62);
   --skin-veil-over: rgba(244, 247, 252, 0.5263);
-  --skin-hero: url('../assets/deepseek-nv-q-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=deepseek-nv-q-bg.webp');
   --skin-hero-focus: 50% 45%;
   --skin-glyph: '🧸';
 }

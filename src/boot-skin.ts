@@ -6,13 +6,14 @@
  *
  * Unlike the fork, the light/dark scheme is only written while a skin pins an
  * appearance; the stock ui-theme owns `data-ds-dark-theme` otherwise, and this
- * script runs after the stock one (later tap registration wins).
+ * bootstrap runs after the stock one (later rows win).
  */
 
 import { CUSTOM_SKIN_STYLE_ID, customSkinCss } from './skins/custom.ts'
 import { renderSkinCss } from './skins/render.ts'
 import { deriveSkin } from './skins/derive.ts'
 import { STOCK } from './styles/skins/generated/stock.ts'
+import type { IndexInjection } from '@deepseek-ai/dsh-host-webserver'
 import {
   DEFAULT_SKIN,
   EMPTY_CUSTOM_SKIN,
@@ -26,7 +27,7 @@ import {
 } from './theme-settings.ts'
 
 /** Route the concatenated skin stylesheet is served at (host half registers it). */
-export const SKIN_CSS_ROUTE = '/dsh-skins/skins.css'
+export const SKIN_CSS_ROUTE = '/api/skin-center/skins.css'
 
 /**
  * Build the inline script for one schema-validated skin selection.
@@ -52,17 +53,6 @@ ${attributes}
 })()</script>`
 }
 
-/**
- * Build the custom skin's stylesheet element, or nothing when the user has not
- * made one (inlined per index response — same rationale as the fork: a skin
- * that arrives after first paint is a flash of the wrong skin).
- */
-function bootSkinStyle(custom: CustomSkin): string {
-  if (!hasCustomSkin(custom)) return ''
-  const css = customSkinCss(custom).replace(/<\//g, '<\\/')
-  return `<style id="${CUSTOM_SKIN_STYLE_ID}">${css}</style>`
-}
-
 /** Inline every imported skin's rules so any of them paints on first frame. */
 function bootImportedStyle(selection: SkinSettings): string {
   const skins = importedSkins()
@@ -73,28 +63,32 @@ function bootImportedStyle(selection: SkinSettings): string {
 }
 
 /**
- * Insert the skin bootstrap: the stylesheet link and the custom skin's inline
- * style into <head>, and the attribute script immediately after the opening
- * body tag (after the stock theme bootstrap, so a pinning skin wins). The
- * stylesheet link is always injected: the picker's swatches read the same
- * variables whether or not a skin is active.
- * @param html - Raw application index HTML.
+ * The skin bootstrap as structured index-injection rows: the stylesheet link
+ * and the custom skin's inline style in <head>, and the attribute script
+ * immediately after the opening body tag (after the stock theme bootstrap, so
+ * a pinning skin wins). The stylesheet link is always injected: the picker's
+ * swatches read the same variables whether or not a skin is active.
+ *
+ * The same table serves both carriers — the web webserver and the desktop
+ * host both gather it through one `webserver/index-inject` emit — so the
+ * first paint is already correct everywhere.
  * @param skin - Current Host-backed skin id.
  * @param custom - Current Host-backed custom skin.
- * @returns HTML containing the skin bootstrap.
+ * @returns the rows to push onto the injection table.
  */
-export function injectBootSkin(
-  html: string,
+export function bootSkinRows(
   skin: SkinId = DEFAULT_SKIN,
   custom: CustomSkin = EMPTY_CUSTOM_SKIN,
-): string {
-  const head = `<link rel="stylesheet" href="${SKIN_CSS_ROUTE}">${bootSkinStyle(custom)}${bootImportedStyle({ skin, customSkin: custom, imported: {} })}`
-  const script = bootSkinScript(skin, custom)
-  let out = html
-  const headAt = out.indexOf('<head>')
-  if (headAt !== -1) out = `${out.slice(0, headAt + 6)}${head}${out.slice(headAt + 6)}`
-  const body = /<body(?:\s[^>]*)?>/i.exec(out)
-  if (body === null) return `${out}${script}`
-  const at = body.index + body[0].length
-  return `${out.slice(0, at)}${script}${out.slice(at)}`
+): IndexInjection[] {
+  const rows: IndexInjection[] = [
+    { kind: 'html', placement: 'head', html: `<link rel="stylesheet" href="${SKIN_CSS_ROUTE}">` },
+  ]
+  if (hasCustomSkin(custom)) {
+    const css = customSkinCss(custom).replace(/<\//g, '<\\/')
+    rows.push({ kind: 'html', placement: 'head', html: `<style id="${CUSTOM_SKIN_STYLE_ID}">${css}</style>` })
+  }
+  const imported = bootImportedStyle({ skin, customSkin: custom, imported: {} })
+  if (imported !== '') rows.push({ kind: 'html', placement: 'head', html: imported })
+  rows.push({ kind: 'script', placement: 'body', text: bootSkinScript(skin, custom) })
+  return rows
 }

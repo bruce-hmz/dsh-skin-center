@@ -19,7 +19,7 @@ body[data-dsh-skin='deepspace-light'],
   --skin-veil: rgba(246, 242, 251, 0.82);
   --skin-veil-soft: rgba(246, 242, 251, 0.62);
   --skin-veil-over: rgba(246, 242, 251, 0.5263);
-  --skin-hero: url('../assets/deepspace-light-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=deepspace-light-bg.webp');
   --skin-hero-focus: 50% 8%;
   --skin-glyph: '🌌';
 }

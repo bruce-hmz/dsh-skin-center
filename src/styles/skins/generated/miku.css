@@ -19,7 +19,7 @@ body[data-dsh-skin='miku'],
   --skin-veil: rgba(245, 246, 252, 0.82);
   --skin-veil-soft: rgba(245, 246, 252, 0.62);
   --skin-veil-over: rgba(245, 246, 252, 0.5263);
-  --skin-hero: url('../assets/miku-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=miku-bg.webp');
   --skin-hero-focus: 50% 33%;
   --skin-glyph: '🎤';
   --skin-badge: inline-block;

@@ -19,7 +19,7 @@ body[data-dsh-skin='dragonball-saiyan'],
   --skin-veil: rgba(255, 248, 232, 0.82);
   --skin-veil-soft: rgba(255, 248, 232, 0.62);
   --skin-veil-over: rgba(255, 248, 232, 0.5263);
-  --skin-hero: url('../assets/dragonball-saiyan-bg.webp');
+  --skin-hero: url('/api/skin-center/asset?name=dragonball-saiyan-bg.webp');
   --skin-hero-focus: 67% 3%;
   --skin-glyph: '💥';
 }
